@@ -35,38 +35,7 @@ app.get("/health", (req, res) => {
     });
 });
 
-app.get("/login", (req, res) => {
-    if (!process.env.SALESFORCE_CLIENT_ID || !process.env.SALESFORCE_LOGIN_URL) {
-        return res.status(500).send("Missing Salesforce OAuth configuration in Backend/.env.");
-    }
-    res.redirect(salesforce.buildAuthorizationUrl());
-});
 
-app.get("/oauth/callback", async (req, res) => {
-    const { code, state, error, error_description } = req.query;
-
-    if (error) {
-        return res.status(400).send(`<h1>Salesforce Login Error</h1><p>${error}: ${error_description || ""}</p>`);
-    }
-
-    try {
-        const result = await salesforce.exchangeCodeForTokens(code, state);
-        res.send(`
-            <!DOCTYPE html>
-            <html lang="en">
-            <head><meta charset="UTF-8"><title>Salesforce Connected</title></head>
-            <body style="font-family: Arial, sans-serif; max-width: 680px; margin: 40px auto; padding: 20px;">
-                <h1>Salesforce Connected</h1>
-                <p>Instance: <strong>${result.instanceUrl}</strong></p>
-                <p>Refresh token saved to <code>Backend/.env</code>.</p>
-            </body>
-            </html>
-        `);
-    } catch (err) {
-        console.error("Salesforce OAuth Error:", JSON.stringify(err.response?.data || err.message, null, 2));
-        res.status(500).send(`<h1>Salesforce Connection Failed</h1><pre>${JSON.stringify(err.response?.data || err.message, null, 2)}</pre>`);
-    }
-});
 
 app.post("/talent-community", handleTalentFiles, async (req, res) => {
     try {
